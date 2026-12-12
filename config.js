@@ -3,7 +3,7 @@
  * @property {number} port
  * @property {string} hostname
  * @property {string} target
- * @property {string} xrayProxy
+ * @property {string} proxy
  * @property {string} logDir
  * @property {number} maxLogSize
  * @property {number} maxLogFiles
@@ -54,7 +54,9 @@ const config = {
   port: readEnv("PORT", "integer") ?? 6700,
   hostname: readEnv("HOSTNAME", "string") ?? "127.0.0.1",
   target: readEnv("TARGET", "string") ?? "https://dav.pikpak.ai",
-  xrayProxy: readEnv("XRAY_PROXY", "string") ?? "http://127.0.0.1:8080",
+  proxy: readEnv("PROXY", "string")
+    ?? readEnv("XRAY_PROXY", "string")
+    ?? "http://127.0.0.1:8080",
   logDir: readEnv("LOG_DIR", "string") ?? "./logs",
   maxLogSize: readEnv("MAX_LOG_SIZE", "integer") ?? 10 * 1024 * 1024, // 10 MB
   maxLogFiles: readEnv("MAX_LOG_FILES", "integer") ?? 5,

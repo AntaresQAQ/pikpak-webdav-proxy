@@ -3,7 +3,7 @@ import config from "./config.js";
 import { log } from "./logger.js";
 import { createProxyServer } from "./proxy.js";
 
-const dispatcher = new ProxyAgent(config.xrayProxy);
+const dispatcher = new ProxyAgent(config.proxy);
 const server = createProxyServer({
   target: config.target,
   dispatcher,

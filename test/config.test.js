@@ -103,7 +103,7 @@ test("converts numeric environment overrides while preserving string settings", 
     PWP_MAX_LOG_SIZE: "2048",
     PWP_MAX_LOG_FILES: "3",
     PWP_TARGET: "https://example.com/dav",
-    PWP_XRAY_PROXY: "socks://127.0.0.1:1080",
+    PWP_PROXY: "socks://127.0.0.1:1080",
     PWP_LOG_DIR: "/tmp/proxy-test-logs"
   });
 
@@ -113,9 +113,41 @@ test("converts numeric environment overrides while preserving string settings", 
     maxLogSize: 2048,
     maxLogFiles: 3,
     target: "https://example.com/dav",
-    xrayProxy: "socks://127.0.0.1:1080",
+    proxy: "socks://127.0.0.1:1080",
     logDir: "/tmp/proxy-test-logs"
   });
+});
+
+test("supports the legacy proxy setting when the new setting is missing or blank", async () => {
+  for (const overrides of [{}, { PWP_PROXY: "" }, { PWP_PROXY: "   " }]) {
+    const config = await loadConfig({
+      ...overrides,
+      PWP_XRAY_PROXY: "socks5://127.0.0.1:1080"
+    });
+
+    assert.equal(config.proxy, "socks5://127.0.0.1:1080");
+  }
+});
+
+test("prefers the new proxy setting over the legacy setting", async () => {
+  const config = await loadConfig({
+    PWP_PROXY: "http://127.0.0.1:9090",
+    PWP_XRAY_PROXY: "socks5://127.0.0.1:1080"
+  });
+
+  assert.equal(config.proxy, "http://127.0.0.1:9090");
+});
+
+test("uses the default proxy when both settings are missing or blank", async () => {
+  for (const overrides of [
+    {},
+    { PWP_PROXY: "", PWP_XRAY_PROXY: "" },
+    { PWP_PROXY: "   ", PWP_XRAY_PROXY: "   " }
+  ]) {
+    const config = await loadConfig(overrides);
+
+    assert.equal(config.proxy, "http://127.0.0.1:8080");
+  }
 });
 
 test("preserves zero instead of falling back to defaults", async () => {
@@ -174,9 +206,9 @@ test("converts the port without checking the port range", async () => {
 test("passes URL settings through without validation", async () => {
   const config = await loadConfig({
     PWP_TARGET: "/relative/path",
-    PWP_XRAY_PROXY: "not a url"
+    PWP_PROXY: "not a url"
   });
 
   assert.equal(config.target, "/relative/path");
-  assert.equal(config.xrayProxy, "not a url");
+  assert.equal(config.proxy, "not a url");
 });

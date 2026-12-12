@@ -26,7 +26,7 @@ To use a SOCKS5 proxy:
 
 ```sh
 PWP_HOSTNAME=127.0.0.1 \
-PWP_XRAY_PROXY=socks5://127.0.0.1:1080 \
+PWP_PROXY=socks5://127.0.0.1:1080 \
 npm start
 ```
 
@@ -46,7 +46,7 @@ docker run -d \
   --restart unless-stopped \
   -p 127.0.0.1:6700:6700 \
   --add-host=host.docker.internal:host-gateway \
-  -e PWP_XRAY_PROXY=http://host.docker.internal:8080 \
+  -e PWP_PROXY=http://host.docker.internal:8080 \
   --mount type=volume,source=pikpak-webdav-logs,target=/app/logs \
   ghcr.io/antaresqaq/pikpak-webdav-proxy:latest
 ```
@@ -65,7 +65,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      PWP_XRAY_PROXY: http://host.docker.internal:8080
+      PWP_PROXY: http://host.docker.internal:8080
     volumes:
       - logs:/app/logs
 
@@ -117,10 +117,12 @@ Set environment variables before starting the process:
 | `PWP_HOSTNAME` | `127.0.0.1` | Interface or hostname to listen on. |
 | `PWP_PORT` | `6700` | Listening port; `0` requests an available port. |
 | `PWP_TARGET` | `https://dav.pikpak.ai` | Target WebDAV service URL. |
-| `PWP_XRAY_PROXY` | `http://127.0.0.1:8080` | Upstream HTTP, HTTPS, or SOCKS5 proxy URL. |
+| `PWP_PROXY` | `http://127.0.0.1:8080` | Upstream HTTP, HTTPS, or SOCKS5 proxy URL. |
 | `PWP_LOG_DIR` | `./logs` | Directory containing `access.log` and rotated logs. |
 | `PWP_MAX_LOG_SIZE` | `10485760` | Log rotation threshold in bytes (10 MiB). |
 | `PWP_MAX_LOG_FILES` | `5` | Number of rotated log files to keep. |
+
+`PWP_XRAY_PROXY` remains supported as a deprecated alias and will be removed in the next major version. A non-blank `PWP_PROXY` takes precedence; when it is missing, empty, or whitespace-only, `PWP_XRAY_PROXY` is used before falling back to the default.
 
 By default, logs are written to `./logs` under the process's current working directory. The directory is created automatically, must be writable, and is ignored by Git.
 
