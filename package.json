@@ -1,6 +1,6 @@
 {
   "name": "pikpak-webdav-proxy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A streaming WebDAV reverse proxy for PikPak with HTTP and SOCKS5 upstream proxy support.",
   "private": true,
   "type": "module",

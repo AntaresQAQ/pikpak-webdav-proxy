@@ -158,4 +158,4 @@ npm test -- --experimental-test-coverage
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 AntaresQAQ.
+[MIT](LICENSE). Copyright (c) 2026 Antares.
