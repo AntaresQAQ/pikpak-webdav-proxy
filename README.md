@@ -17,7 +17,7 @@ git clone git@github.com:AntaresQAQ/pikpak-webdav-proxy.git
 cd pikpak-webdav-proxy
 npm ci
 
-PWP_HOSTNAME=127.0.0.1 PWP_LOG_DIR=./logs npm start
+PWP_HOSTNAME=127.0.0.1 npm start
 ```
 
 Connect your WebDAV client to `http://127.0.0.1:6700/` and supply the credentials required by the target service. Start your upstream proxy before making requests.
@@ -26,7 +26,6 @@ To use a SOCKS5 proxy:
 
 ```sh
 PWP_HOSTNAME=127.0.0.1 \
-PWP_LOG_DIR=./logs \
 PWP_XRAY_PROXY=socks5://127.0.0.1:1080 \
 npm start
 ```
@@ -39,15 +38,15 @@ Set environment variables before starting the process:
 
 | Environment variable | Default | Description |
 | --- | --- | --- |
-| `PWP_HOSTNAME` | `0.0.0.0` | Interface or hostname to listen on. |
+| `PWP_HOSTNAME` | `127.0.0.1` | Interface or hostname to listen on. |
 | `PWP_PORT` | `6700` | Listening port; `0` requests an available port. |
 | `PWP_TARGET` | `https://dav.pikpak.ai` | Target WebDAV service URL. |
 | `PWP_XRAY_PROXY` | `http://127.0.0.1:8080` | Upstream HTTP, HTTPS, or SOCKS5 proxy URL. |
-| `PWP_LOG_DIR` | `/app/logs` | Directory containing `access.log` and rotated logs. |
+| `PWP_LOG_DIR` | `./logs` | Directory containing `access.log` and rotated logs. |
 | `PWP_MAX_LOG_SIZE` | `10485760` | Log rotation threshold in bytes (10 MiB). |
 | `PWP_MAX_LOG_FILES` | `5` | Number of rotated log files to keep. |
 
-The log directory is created automatically and must be writable. For local development, set `PWP_LOG_DIR=./logs` rather than relying on `/app/logs`.
+By default, logs are written to `./logs` under the process's current working directory. The directory is created automatically, must be writable, and is ignored by Git.
 
 Numeric settings accept non-negative safe integers. Missing, empty, whitespace-only, or invalid numeric values fall back to their defaults; `0` is preserved. Port ranges and URL validity are not checked by the configuration reader, so provide values supported by Node.js and Undici.
 
@@ -61,7 +60,7 @@ node --env-file=.env index.js
 
 Access logs include the client address, request method, URL, status code, and elapsed time. Upstream connection failures return `502 Bad Gateway`; a failed response that has already started is terminated instead.
 
-The listener uses plain HTTP and does not add authentication of its own. The target WebDAV service remains responsible for authorization. Bind to a trusted interface, and use an authenticated TLS gateway if remote access is needed. The default `0.0.0.0` listener exposes the service on all IPv4 interfaces.
+The listener uses plain HTTP and does not add authentication of its own. The target WebDAV service remains responsible for authorization. The default `127.0.0.1` listener only accepts local connections. If remote access is needed, explicitly set `PWP_HOSTNAME` to a trusted interface and use an authenticated TLS gateway.
 
 Startup output includes configuration values, and access logs include request URLs. Treat logs as sensitive, especially when proxy URLs contain credentials or request URLs contain tokens. Keep real credentials, private keys, `.env` files, and logs out of Git. Local environment files, common private-key formats, and runtime logs are ignored by this repository.
 

@@ -99,7 +99,7 @@ test("readEnv parses non-negative safe integers", (t) => {
 test("converts numeric environment overrides while preserving string settings", async () => {
   const config = await loadConfig({
     PWP_PORT: "8081",
-    PWP_HOSTNAME: "127.0.0.1",
+    PWP_HOSTNAME: "0.0.0.0",
     PWP_MAX_LOG_SIZE: "2048",
     PWP_MAX_LOG_FILES: "3",
     PWP_TARGET: "https://example.com/dav",
@@ -109,7 +109,7 @@ test("converts numeric environment overrides while preserving string settings", 
 
   assert.deepEqual(config, {
     port: 8081,
-    hostname: "127.0.0.1",
+    hostname: "0.0.0.0",
     maxLogSize: 2048,
     maxLogFiles: 3,
     target: "https://example.com/dav",
@@ -135,13 +135,15 @@ test("uses defaults for missing or empty environment overrides", async () => {
   const empty = await loadConfig({
     PWP_PORT: "",
     PWP_HOSTNAME: "",
+    PWP_LOG_DIR: "",
     PWP_MAX_LOG_SIZE: "",
     PWP_MAX_LOG_FILES: ""
   });
 
   assert.deepEqual(empty, missing);
   assert.equal(missing.port, 6700);
-  assert.equal(missing.hostname, "0.0.0.0");
+  assert.equal(missing.hostname, "127.0.0.1");
+  assert.equal(missing.logDir, "./logs");
   assert.equal(missing.maxLogSize, 10 * 1024 * 1024);
   assert.equal(missing.maxLogFiles, 5);
 });
