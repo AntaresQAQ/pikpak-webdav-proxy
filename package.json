@@ -22,7 +22,7 @@
     "socks5"
   ],
   "scripts": {
-    "start": "node index.js",
+    "start": "node src/index.js",
     "test": "node --test"
   },
   "engines": {

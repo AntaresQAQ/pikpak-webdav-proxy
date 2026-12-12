@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { readEnv } from "../config.js";
+import { readEnv } from "../src/config.js";
 
 const execFileAsync = promisify(execFile);
-const configUrl = new URL("../config.js", import.meta.url).href;
+const configUrl = new URL("../src/config.js", import.meta.url).href;
 
 /**
  * @param {import("node:test").TestContext} t
@@ -31,7 +31,7 @@ function setEnv(t, key, value) {
 
 /**
  * @param {Record<string, string>} [overrides]
- * @returns {Promise<import("../config.js").Config>}
+ * @returns {Promise<import("../src/config.js").Config>}
  */
 async function loadConfig(overrides = {}) {
   const env = Object.fromEntries(

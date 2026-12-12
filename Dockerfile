@@ -10,10 +10,11 @@ RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
     && mkdir -p logs \
     && chown node:node logs
 
-COPY config.js index.js logger.js proxy.js LICENSE ./
+COPY src/ ./src/
+COPY LICENSE ./
 
 USER node
 
 EXPOSE 6700
 
-CMD ["node", "index.js"]
+CMD ["node", "src/index.js"]

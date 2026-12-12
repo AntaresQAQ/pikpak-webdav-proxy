@@ -4,7 +4,7 @@ import http from "node:http";
 import { gzipSync } from "node:zlib";
 import { test } from "node:test";
 import { Agent, ProxyAgent } from "undici";
-import { createProxyServer } from "../proxy.js";
+import { createProxyServer } from "../src/proxy.js";
 
 /**
  * @typedef {import("node:http").IncomingHttpHeaders} IncomingHttpHeaders

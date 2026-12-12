@@ -2,8 +2,9 @@
 !Dockerfile
 !package.json
 !package-lock.json
-!config.js
-!index.js
-!logger.js
-!proxy.js
+!src/
+!src/config.js
+!src/index.js
+!src/logger.js
+!src/proxy.js
 !LICENSE

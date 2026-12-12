@@ -131,7 +131,7 @@ Numeric settings accept non-negative safe integers. Missing, empty, whitespace-o
 `.env` files are not loaded automatically. To use one with Node.js:
 
 ```sh
-node --env-file=.env index.js
+node --env-file=.env src/index.js
 ```
 
 ## Logging and deployment
