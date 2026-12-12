@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!config.js
+!index.js
+!logger.js
+!proxy.js
+!LICENSE

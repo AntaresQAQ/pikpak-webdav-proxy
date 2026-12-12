@@ -32,6 +32,82 @@ npm start
 
 Both `socks://` and `socks5://` use SOCKS5. Undici currently marks SOCKS5 support as experimental.
 
+## Docker
+
+The image uses `node:26.15.0-alpine`, installs only production dependencies, and runs as the non-root `node` user.
+
+The examples below use the GHCR `latest` image, available after the first stable release is published. To build locally instead, run `docker build -t pikpak-webdav-proxy .` and replace the GHCR image reference in either example with `pikpak-webdav-proxy`.
+
+### Docker run
+
+```sh
+docker run -d \
+  --name pikpak-webdav-proxy \
+  --restart unless-stopped \
+  -p 127.0.0.1:6700:6700 \
+  --add-host=host.docker.internal:host-gateway \
+  -e PWP_XRAY_PROXY=http://host.docker.internal:8080 \
+  --mount type=volume,source=pikpak-webdav-logs,target=/app/logs \
+  ghcr.io/antaresqaq/pikpak-webdav-proxy:latest
+```
+
+### Docker Compose
+
+Save the following as `compose.yaml`:
+
+```yaml
+services:
+  proxy:
+    image: ghcr.io/antaresqaq/pikpak-webdav-proxy:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6700:6700"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PWP_XRAY_PROXY: http://host.docker.internal:8080
+    volumes:
+      - logs:/app/logs
+
+volumes:
+  logs:
+    name: pikpak-webdav-logs
+```
+
+Start the service:
+
+```sh
+docker compose up -d
+```
+
+The image sets `PWP_HOSTNAME=0.0.0.0` inside the container so port publishing works; both examples only publish the port on the host's loopback interface. Logs are stored in `/app/logs`, backed by the `pikpak-webdav-logs` named volume.
+
+`127.0.0.1` inside a container refers to that container, not the host. The examples map `host.docker.internal` to the host gateway on Linux. Docker Desktop provides this hostname automatically, so omit `--add-host` and `extra_hosts` there. The upstream proxy must listen on an interface reachable from the container; alternatively, use the address of a proxy container on a shared Docker network.
+
+The build context only includes the application files, dependency manifests, and license. Local secrets, logs, Git history, and host dependencies are excluded by `.dockerignore`.
+
+### Publishing versioned images
+
+GitHub Actions builds Linux `amd64` and `arm64` images and publishes them to the GitHub Container Registry (GHCR) when a version tag matching `v*.*.*` is pushed. No Docker Hub account or additional registry secret is required: the workflow uses the built-in `GITHUB_TOKEN`.
+
+After committing and pushing the Docker files and workflow, create and push a valid semantic version tag:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+This publishes:
+
+```text
+ghcr.io/antaresqaq/pikpak-webdav-proxy:0.1.0
+ghcr.io/antaresqaq/pikpak-webdav-proxy:latest
+```
+
+Stable release tags update `latest`. Pre-release tags such as `v0.2.0-rc.1` publish their versioned image without updating `latest`.
+
+New GHCR packages may initially be private. To allow anonymous pulls, change the package visibility to public in its GitHub package settings.
+
 ## Configuration
 
 Set environment variables before starting the process:
