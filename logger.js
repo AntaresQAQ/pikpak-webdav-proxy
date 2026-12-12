@@ -1,14 +1,16 @@
-const fs = require("fs");
-const path = require("path");
-const config = require("./config");
+import fs from "node:fs";
+import path from "node:path";
+import config from "./config.js";
 
-const LOG_FILE = path.join(config.LOG_DIR, "access.log");
+const LOG_FILE = path.join(config.logDir, "access.log");
 
-fs.mkdirSync(config.LOG_DIR, { recursive: true });
+fs.mkdirSync(config.logDir, { recursive: true });
 
+/** @type {import("node:fs").WriteStream} */
 let logStream;
 let currentLogSize = 0;
 
+/** @returns {void} */
 function openLog() {
   currentLogSize = fs.existsSync(LOG_FILE)
     ? fs.statSync(LOG_FILE).size
@@ -17,16 +19,17 @@ function openLog() {
   logStream = fs.createWriteStream(LOG_FILE, { flags: "a" });
 }
 
+/** @returns {void} */
 function rotateLogs() {
   logStream.end();
 
-  const oldest = `${LOG_FILE}.${config.MAX_LOG_FILES}`;
+  const oldest = `${LOG_FILE}.${config.maxLogFiles}`;
 
   if (fs.existsSync(oldest)) {
     fs.unlinkSync(oldest);
   }
 
-  for (let i = config.MAX_LOG_FILES - 1; i >= 1; i--) {
+  for (let i = config.maxLogFiles - 1; i >= 1; i--) {
     const source = `${LOG_FILE}.${i}`;
     const destination = `${LOG_FILE}.${i + 1}`;
 
@@ -42,11 +45,15 @@ function rotateLogs() {
   openLog();
 }
 
-function log(message) {
+/**
+ * @param {string} message
+ * @returns {void}
+ */
+export function log(message) {
   const line = `[${new Date().toISOString()}] ${message}\n`;
   const size = Buffer.byteLength(line);
 
-  if (currentLogSize + size > config.MAX_LOG_SIZE) {
+  if (currentLogSize + size > config.maxLogSize) {
     rotateLogs();
   }
 
@@ -55,7 +62,3 @@ function log(message) {
 }
 
 openLog();
-
-module.exports = {
-  log
-};

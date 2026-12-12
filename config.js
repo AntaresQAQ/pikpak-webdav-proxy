@@ -1,17 +1,63 @@
-const ENV_PERFIX = "PWP_"
+/**
+ * @typedef {object} Config
+ * @property {number} port
+ * @property {string} hostname
+ * @property {string} target
+ * @property {string} xrayProxy
+ * @property {string} logDir
+ * @property {number} maxLogSize
+ * @property {number} maxLogFiles
+ */
 
-const envConfig = Object.fromEntries(
-  Object.entries(process.env)
-    .filter(([k, v]) => k.startsWith(ENV_PERFIX) && !!v)
-    .map(([k, v]) => [k.slice(ENV_PERFIX.length), v])
-);
+/**
+ * @overload
+ * @param {string} key
+ * @param {"string"} type
+ * @param {string} [perfix]
+ * @returns {string | undefined}
+ */
+/**
+ * @overload
+ * @param {string} key
+ * @param {"number" | "integer"} type
+ * @param {string} [perfix]
+ * @returns {number | undefined}
+ */
+/**
+ * @param {string} key
+ * @param {"string" | "number" | "integer"} type
+ * @param {string} [perfix]
+ * @returns {string | number | undefined}
+ */
+export function readEnv(key, type, perfix = "PWP_") {
+  const raw = process.env[perfix + key];
+  if (raw === undefined || raw.trim() === "") {
+    return undefined;
+  }
 
-module.exports = {
-  PORT: 6700,
-  TARGET: "https://dav.pikpak.ai",
-  XRAY_PROXY: "http://127.0.0.1:8080",
-  LOG_DIR: "/app/logs",
-  MAX_LOG_SIZE: 10 * 1024 * 1024, // 10 MB
-  MAX_LOG_FILES: 5,
-  ...envConfig,
+  if (type === "number" || type === "integer") {
+    const value = Number(raw);
+    if (!Number.isFinite(value)) {
+      return undefined;
+    }
+    if (type === "integer" && (!Number.isSafeInteger(value) || value < 0)) {
+      return undefined;
+    }
+    return value;
+  }
+
+  return raw;
+}
+
+/** @type {Config} */
+const config = {
+  port: readEnv("PORT", "integer") ?? 6700,
+  hostname: readEnv("HOSTNAME", "string") ?? "0.0.0.0",
+  target: readEnv("TARGET", "string") ?? "https://dav.pikpak.ai",
+  xrayProxy: readEnv("XRAY_PROXY", "string") ?? "http://127.0.0.1:8080",
+  logDir: readEnv("LOG_DIR", "string") ?? "/app/logs",
+  maxLogSize: readEnv("MAX_LOG_SIZE", "integer") ?? 10 * 1024 * 1024, // 10 MB
+  maxLogFiles: readEnv("MAX_LOG_FILES", "integer") ?? 5,
 };
+
+export default config;
