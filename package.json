@@ -1,6 +1,26 @@
 {
+  "name": "pikpak-webdav-proxy",
+  "version": "0.1.0",
+  "description": "A streaming WebDAV reverse proxy for PikPak with HTTP and SOCKS5 upstream proxy support.",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "author": "AntaresQAQ",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AntaresQAQ/pikpak-webdav-proxy.git"
+  },
+  "homepage": "https://github.com/AntaresQAQ/pikpak-webdav-proxy#readme",
+  "bugs": {
+    "url": "https://github.com/AntaresQAQ/pikpak-webdav-proxy/issues"
+  },
+  "keywords": [
+    "pikpak",
+    "webdav",
+    "proxy",
+    "undici",
+    "socks5"
+  ],
   "scripts": {
     "start": "node index.js",
     "test": "node --test"
