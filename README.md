@@ -34,7 +34,7 @@ Both `socks://` and `socks5://` use SOCKS5. Undici currently marks SOCKS5 suppor
 
 ## Docker
 
-The image uses `node:26.15.0-alpine`, installs only production dependencies, and runs as the non-root `node` user.
+The image uses `node:26.15.1-alpine`, installs only production dependencies, and runs as the non-root `node` user.
 
 The examples below use the GHCR `latest` image, available after the first stable release is published. To build locally instead, run `docker build -t pikpak-webdav-proxy .` and replace the GHCR image reference in either example with `pikpak-webdav-proxy`.
 
